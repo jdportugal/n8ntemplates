@@ -1,0 +1,1782 @@
+{
+  "name": "YouTube Reddit Stories Creator",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "speech",
+        "voice": {
+          "__rl": true,
+          "value": "pNInz6obpgDQGcFmaJgB",
+          "mode": "id"
+        },
+        "text": "={{ $('Loop Over Items').item.json.Title +\"\\n\"+ $('Loop Over Items').item.json.Body }}",
+        "additionalOptions": {
+          "voiceSettings": "{\n  \"stability\": 1,\n  \"similarity_boost\": 1,\n  \"style\": 0.5,\n  \"use_speaker_boost\": true,\n  \"speed\": 1.2\n}"
+        },
+        "requestOptions": {}
+      },
+      "type": "@elevenlabs/n8n-nodes-elevenlabs.elevenLabs",
+      "typeVersion": 1,
+      "position": [
+        592,
+        304
+      ],
+      "id": "45213a7c-4a7c-43b5-bad0-e18156f14006",
+      "name": "Convert text to speech",
+      "credentials": {
+        "elevenLabsApi": {
+          "id": "QbXYH2TZYbJU4cdC",
+          "name": "ElevenLabs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1fNsqRR29sWVaLrMgilDM6D3Y6K4rrEhl",
+          "mode": "list",
+          "cachedResultName": "Minecraft_temp",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1fNsqRR29sWVaLrMgilDM6D3Y6K4rrEhl"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        960,
+        352
+      ],
+      "id": "c934baf0-9f9e-4baa-a8c1-2749729f3bb8",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ONanfx0morGFdcbj",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Generate voiceover\n",
+        "height": 368,
+        "width": 1488,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        176
+      ],
+      "typeVersion": 1,
+      "id": "82e09a5d-037a-4255-adc2-4d3b3119f0c9",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/add-voiceover",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"video_url\": \"https://drive.google.com/uc?id={{ $('Edit Fields').item.json.id[0] }}&export=download\",\n  \"audio_url\": \"{{ $('Upload file').item.json.webContentLink }}\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -160,
+        1088
+      ],
+      "id": "765168f8-44df-4c56-a66e-5e77f524e34a",
+      "name": "HTTP Request7"
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8080/job-status/{{ $('HTTP Request7').item.json.job_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        256,
+        1088
+      ],
+      "id": "ccba3800-c7ba-43f6-928e-3d17468e6bee",
+      "name": "HTTP Request8"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8c5c00c9-b740-48aa-b127-2b858864d63a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "=completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        1088
+      ],
+      "id": "a08a1806-e4d5-4779-90f3-afbafd8397f9",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        1088
+      ],
+      "id": "2509270d-340a-4841-a5ca-de1c74368df7",
+      "name": "Wait3",
+      "webhookId": "2448fa1a-dc74-4fc4-8d69-88dc8fb09215"
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8080/download/{{ $json.job_id }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        688,
+        1088
+      ],
+      "id": "87dfbfb2-3ab1-4bcf-b7cb-1e16383cf73a",
+      "name": "HTTP Request9"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1fNsqRR29sWVaLrMgilDM6D3Y6K4rrEhl",
+          "mode": "list",
+          "cachedResultName": "Minecraft_temp",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1fNsqRR29sWVaLrMgilDM6D3Y6K4rrEhl"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1024,
+        1120
+      ],
+      "id": "60e9569e-adc5-4a05-9006-54d8bced7323",
+      "name": "Upload file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ONanfx0morGFdcbj",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -304,
+        304
+      ],
+      "id": "9d119b27-5cc3-4d83-a6f6-6e32503c7f67",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "content": "## Add voiceover to clip",
+        "height": 368,
+        "width": 1456,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        576
+      ],
+      "typeVersion": 1,
+      "id": "cf4e132e-06f0-45c3-b7d3-d8a5f895045c",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8080/job-status/{{ $('HTTP Request14').item.json.job_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        272,
+        1472
+      ],
+      "id": "4b8db904-2f71-4fea-ab83-6fd051fa028f",
+      "name": "HTTP Request5"
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8080/download/{{ $json.job_id }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        704,
+        1472
+      ],
+      "id": "fca93825-c9fc-41ec-9f33-eaa9b153fb1e",
+      "name": "HTTP Request6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/video-aspect-ratio",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"url\": \"{{ $json.webContentLink }}\",\n  \"aspect_ratio\": \"9:16\",\n  \"scale_mode\": \"fill\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -160,
+        1472
+      ],
+      "id": "8125f2f6-a613-4edd-8251-2b3226afd918",
+      "name": "HTTP Request14"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8c5c00c9-b740-48aa-b127-2b858864d63a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "=completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        1472
+      ],
+      "id": "334b3b70-fb47-45d4-96a9-a0ba34234479",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        1472
+      ],
+      "id": "d9994d05-98c2-471e-9ce7-5c2d24a234c1",
+      "name": "Wait4",
+      "webhookId": "f96432c2-3419-41ee-82f0-6113f80997b0"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1fNsqRR29sWVaLrMgilDM6D3Y6K4rrEhl",
+          "mode": "list",
+          "cachedResultName": "Minecraft_temp",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1fNsqRR29sWVaLrMgilDM6D3Y6K4rrEhl"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1024,
+        1504
+      ],
+      "id": "60258c36-f04b-4242-8c36-04c791ed6283",
+      "name": "Upload file5",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ONanfx0morGFdcbj",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8080/job-status/{{ $('HTTP Request17').item.json.job_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        288,
+        1872
+      ],
+      "id": "17b3d27f-5bbe-4672-ac5b-92ecccb08dbf",
+      "name": "HTTP Request15"
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8080/download/{{ $json.job_id }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        720,
+        1888
+      ],
+      "id": "b05e128d-68d8-414f-8ccb-9883ac8f7d7c",
+      "name": "HTTP Request16"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/add-subtitles",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"url\": \"{{ $json.webContentLink }}\",\n\"settings\": {\n    \"position\":\"center-center\",\n    \"font-size\": 100,\n    \"outline-width\": 2,\n    \"line-color\": \"#FFF4E9\",\n    \"normal_color\": \"##0000D1\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -160,
+        1872
+      ],
+      "id": "dcc4ead4-541a-4a96-9cbb-9595987bf51e",
+      "name": "HTTP Request17"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8c5c00c9-b740-48aa-b127-2b858864d63a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "=completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        1872
+      ],
+      "id": "f13a4602-48b9-43dd-b9ac-30986755843a",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        1872
+      ],
+      "id": "62f82554-8790-4c5a-8542-675ef6b4e7ee",
+      "name": "Wait5",
+      "webhookId": "9f347a61-3023-4c11-b0db-959183cc6cc1"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1zoisSdNJRmWB5a1sRci_lYnsOydgqpxd",
+          "mode": "list",
+          "cachedResultName": "temp",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1zoisSdNJRmWB5a1sRci_lYnsOydgqpxd"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1024,
+        1904
+      ],
+      "id": "e46601f9-caca-4ae5-9022-a3929ef7b5a1",
+      "name": "Upload file6",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ONanfx0morGFdcbj",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8080/job-status/{{ $('HTTP Request21').item.json.job_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        304,
+        2288
+      ],
+      "id": "f09f1bbd-6ada-419a-a29e-ea43b040f2bc",
+      "name": "HTTP Request18"
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8080/download/{{ $json.job_id }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        720,
+        2288
+      ],
+      "id": "bf94fd84-4933-4a77-b6ec-94991f414bbf",
+      "name": "HTTP Request19"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8c5c00c9-b740-48aa-b127-2b858864d63a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "=completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        2288
+      ],
+      "id": "1b084b5a-3e23-4bbd-b62f-109bf67748d8",
+      "name": "If6"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        2288
+      ],
+      "id": "89908f04-243e-467c-b4fb-e8bc80c8b3ae",
+      "name": "Wait6",
+      "webhookId": "5c78da54-8e26-4007-bb54-a7597db7d763"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Loop Over Items').item.json.Title }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1yBeBwHcluH703CW13AU-_CF_RGbXcR62",
+          "mode": "list",
+          "cachedResultName": "Final",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1yBeBwHcluH703CW13AU-_CF_RGbXcR62"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1040,
+        2320
+      ],
+      "id": "0cee7a93-2fea-476a-905d-4e12e51393b0",
+      "name": "Upload file7",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ONanfx0morGFdcbj",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/add-music",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "video_url",
+              "value": "={{ $json.webContentLink }}"
+            },
+            {
+              "name": "music_url",
+              "value": "=https://drive.google.com/file/d/1n4vEvS8UAhzdDryROQ-YynsgbSAAHQWE/view?usp=drive_link"
+            },
+            {
+              "name": "volume",
+              "value": "=0.1"
+            },
+            {
+              "name": "loop_music",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -160,
+        2288
+      ],
+      "id": "cb6768ef-7982-47e2-816c-4e8358c6f0f8",
+      "name": "HTTP Request21"
+    },
+    {
+      "parameters": {
+        "content": "## Select videos\nCombine the clips with the voiceover",
+        "height": 368,
+        "width": 1472,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        976
+      ],
+      "typeVersion": 1,
+      "id": "fce97a59-71df-4448-a409-d0430b52f614",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Change the aspect ratio",
+        "height": 368,
+        "width": 1472,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        1376
+      ],
+      "typeVersion": 1,
+      "id": "b258da12-02ac-48d0-a9c9-61f5723f7079",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Add subtitles\n",
+        "height": 368,
+        "width": 1472,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        1776
+      ],
+      "typeVersion": 1,
+      "id": "5778dfef-eb60-47fd-b491-f6e843433884",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "## Choose and add the music\n",
+        "height": 368,
+        "width": 1488,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        2176
+      ],
+      "typeVersion": 1,
+      "id": "3601186e-c44c-455b-a074-8f7de7363f05",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## Generate script with clips\n",
+        "height": 368,
+        "width": 1488
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "5540a465-a14a-4a03-a808-79c65f636c10",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        -112
+      ],
+      "id": "212c5434-a340-4dca-89cd-bd72938b0aad",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorId": {
+          "__rl": true,
+          "value": "TwqHBuZZPHJxiQrTU",
+          "mode": "list",
+          "cachedResultName": "Reddit Scraper | All-In-One | $1.5 / 1K (fatihtahta/reddit-scraper-search-fast)",
+          "cachedResultUrl": "https://console.apify.com/actors/TwqHBuZZPHJxiQrTU/input"
+        },
+        "customBody": "{\n    \"includeNsfw\": false,\n    \"maxPosts\": 50,\n    \"scrapeComments\": false,\n    \"urls\": [\n        \"https://www.reddit.com/r/MaliciousCompliance\"\n    ]\n}"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -112
+      ],
+      "id": "1b82d332-4d34-46bb-b040-022ed35ceeed",
+      "name": "Run an Actor and get dataset",
+      "credentials": {
+        "apifyApi": {
+          "id": "JVivH11NfVbxkyow",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "83c1c4d6-92d2-4751-bff9-f9a421c2b19f",
+              "leftValue": "={{ $json.body.length }}",
+              "rightValue": 2000,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            },
+            {
+              "id": "1a4acf80-e1ee-4942-bd0a-b6ca7bbfb4d7",
+              "leftValue": "={{ $json.body.length }}",
+              "rightValue": 750,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        -112
+      ],
+      "id": "360a26b2-73a7-4437-a210-0f180ce6205e",
+      "name": "Filter2"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1oynD18BYtrgjrICVkT0AqX-K3fnt8NV9dXGGzmsy-4g",
+          "mode": "list",
+          "cachedResultName": "Minecraft reddit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oynD18BYtrgjrICVkT0AqX-K3fnt8NV9dXGGzmsy-4g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oynD18BYtrgjrICVkT0AqX-K3fnt8NV9dXGGzmsy-4g/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Body": "={{ $json.body }}",
+            "Title": "={{ $json.title }}",
+            "Views": "={{ $json.score }}"
+          },
+          "matchingColumns": [
+            "Title"
+          ],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Body",
+              "displayName": "Body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Views",
+              "displayName": "Views",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        -112
+      ],
+      "id": "a050d6a8-12d4-4c2c-b029-0db97f71677b",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wBrV55GlsLOYCWwE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Initial setup\n\n## Assets\nCreate a public google drive folder with:\n- Minecraft videos (named \"Clips\" in this example)\n- Music you want to use\n\n## APIs\n- Apify for scrapping posts\n- Run my free video API on your computer\n- Elevenlabs API\n- Blotato for uploads",
+        "height": 400,
+        "width": 1488,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        -672
+      ],
+      "typeVersion": 1,
+      "id": "545913bf-2b62-4d47-b786-65200930cddc",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "minecraft",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -160,
+        688
+      ],
+      "id": "6d064d07-eb1f-43b8-92b0-ca707967c2cb",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ONanfx0morGFdcbj",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "034698f5-b909-4d55-9712-c12949cf744e",
+              "leftValue": "={{ $('Search files and folders').item.json.name }}",
+              "rightValue": "mp4",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        688
+      ],
+      "id": "4f1ae31e-60c8-4f09-8a70-c18441d9418b",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "type": "random"
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        352,
+        688
+      ],
+      "id": "06abaa0f-87d9-475e-b361-eb81bf5ab701",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        624,
+        688
+      ],
+      "id": "0191b1b9-9229-4853-8266-f2562bdda357",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0b3f3b8a-7457-46f7-9c40-2cd2bfa22e7e",
+              "name": "id[0]",
+              "value": "={{ $json.id[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        976,
+        688
+      ],
+      "id": "d92f5151-456b-4746-a915-d7bb425461cc",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "mediaUrl": "={{ $json.webContentLink }}"
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        2704
+      ],
+      "id": "94ba308c-24a8-43cf-944b-0ea45f0aac77",
+      "name": "Upload Image/Video to BLOTATO",
+      "credentials": {
+        "blotatoApi": {
+          "id": "tcOt0LORv72zp2Ac",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "22363",
+          "mode": "list",
+          "cachedResultName": "João Ferreira (The Quiet Fight)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/22363"
+        },
+        "postContentText": "={{ $('Loop Over Items').item.json.Title }}",
+        "postContentMediaUrls": "={{ $('Upload Image/Video to BLOTATO').item.json.url }}",
+        "useNextFreeSlot": true,
+        "postCreateYoutubeOptionTitle": "={{ $('Loop Over Items').item.json.Title }}",
+        "postCreateYoutubeOptionShouldNotifySubscribers": false,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        224,
+        2704
+      ],
+      "id": "66b06000-efae-4e77-930c-24da94750e9b",
+      "name": "Youtube [BLOTATO]1",
+      "credentials": {
+        "blotatoApi": {
+          "id": "tcOt0LORv72zp2Ac",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1oynD18BYtrgjrICVkT0AqX-K3fnt8NV9dXGGzmsy-4g",
+          "mode": "list",
+          "cachedResultName": "Minecraft reddit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oynD18BYtrgjrICVkT0AqX-K3fnt8NV9dXGGzmsy-4g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oynD18BYtrgjrICVkT0AqX-K3fnt8NV9dXGGzmsy-4g/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Title",
+              "lookupValue": "={{ $json.Title }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        304
+      ],
+      "id": "aee9aaf5-bfe0-4372-afd5-108083a6abf9",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wBrV55GlsLOYCWwE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1oynD18BYtrgjrICVkT0AqX-K3fnt8NV9dXGGzmsy-4g",
+          "mode": "list",
+          "cachedResultName": "Minecraft reddit",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oynD18BYtrgjrICVkT0AqX-K3fnt8NV9dXGGzmsy-4g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oynD18BYtrgjrICVkT0AqX-K3fnt8NV9dXGGzmsy-4g/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $('Loop Over Items').item.json.Title }}",
+            "Status": "Published"
+          },
+          "matchingColumns": [
+            "Title"
+          ],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Body",
+              "displayName": "Body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Views",
+              "displayName": "Views",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        608,
+        2704
+      ],
+      "id": "a0c3585b-ef45-49b0-8d28-23855db23628",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wBrV55GlsLOYCWwE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bb647d41-9de9-4059-b801-77b2b3f7f363",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        304
+      ],
+      "id": "f2f57137-9a5e-4702-9d51-008ad2a43af0",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "content": "## Upload and cleanup\n",
+        "height": 368,
+        "width": 1488,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        2576
+      ],
+      "typeVersion": 1,
+      "id": "14167340-efee-4642-a298-61c40f93fb88",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/admin/cleanup",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1024,
+        2704
+      ],
+      "id": "89b436eb-7f4f-43a2-bd7f-e898bd425362",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Convert text to speech": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request7": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request8": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request9",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request9": {
+      "main": [
+        [
+          {
+            "node": "Upload file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request6": {
+      "main": [
+        [
+          {
+            "node": "Upload file5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request14": {
+      "main": [
+        [
+          {
+            "node": "Wait4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file5": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request17",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request15": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request16": {
+      "main": [
+        [
+          {
+            "node": "Upload file6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request17": {
+      "main": [
+        [
+          {
+            "node": "Wait5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request16",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait5": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request15",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file6": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request21",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request18": {
+      "main": [
+        [
+          {
+            "node": "If6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request19": {
+      "main": [
+        [
+          {
+            "node": "Upload file7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request19",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait6": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request18",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request21": {
+      "main": [
+        [
+          {
+            "node": "Wait6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Run an Actor and get dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor and get dataset": {
+      "main": [
+        [
+          {
+            "node": "Filter2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter2": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file7": {
+      "main": [
+        [
+          {
+            "node": "Upload Image/Video to BLOTATO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Image/Video to BLOTATO": {
+      "main": [
+        [
+          {
+            "node": "Youtube [BLOTATO]1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Youtube [BLOTATO]1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Convert text to speech",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "767992d8-a37a-47f1-9121-a5d946d1064c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6f7cbd7bd4f0b3c65196b41717821572b4a9e1ab2753457029e81c26ebe58e5d"
+  },
+  "id": "FztKiO1gYyGlAwaT",
+  "tags": []
+}
